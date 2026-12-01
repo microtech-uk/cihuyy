@@ -18,7 +18,7 @@ void tampilkanStruk(int total, int bayar, int kembali);
 void resetPesanan();
 int hitungTotal();
 void bersihkanInput();
-void tungguEnter();
+void tungguTombol(char pesan[]);
 int bacaAngka();
 
 #define MAKS_JUMLAH 999   /* batas jumlah pesanan per input */
@@ -124,10 +124,10 @@ void bersihkanInput() {
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-/* ===== Procedure: tunggu user menekan Enter ===== */
-void tungguEnter() {
-    printf("Tekan Enter untuk mengulang input...");
-    bersihkanInput();   /* tunggu Enter + buang semua yang sempat diketik */
+/* ===== Procedure: tampilkan pesan lalu tunggu tombol APA SAJA ===== */
+void tungguTombol(char pesan[]) {
+    printf("%s", pesan);
+    system("pause>nul");   /* lanjut dengan menekan tombol apa pun */
 }
 
 /* ===== Function: baca satu baris dan ubah menjadi angka =====
@@ -174,7 +174,7 @@ int main() {
                 qty = bacaAngka();
                 if (qty <= 0 || qty > MAKS_JUMLAH) {
                     printf("\ninput invalid!\n\n");
-                    tungguEnter();
+                    tungguTombol("");   /* tanpa teks tambahan */
                     system("cls");
                     tampilkanMenu();
                     printf("%d. %s\n", pilih, nama[pilih - 1]);
@@ -195,25 +195,23 @@ int main() {
                     bayar = bacaAngka();
                     if (bayar < 0) {
                         printf("\ninput invalid!\n\n");
-                        tungguEnter();
+                        tungguTombol("");   /* tanpa teks tambahan */
                         system("cls");
                         tampilkanPesanan();
                     }
                     else if (bayar < total) {
                         printf("\nMaaf, Uang anda tidak cukup! Silahkan input uang ulang\n\n");
-                        tungguEnter();
+                        tungguTombol("");   /* tanpa teks tambahan */
                         system("cls");
                         tampilkanPesanan();
                     }
                 } while (bayar < total);   /* -1 (invalid) juga < total */
                 kembali = bayar - total;
                 printf("\nKembalian = Rp.%d\n", kembali);
-                printf("Tekan Apa Saja Untuk Melihat Struk Pembayaran\n");
-                system("pause");
+                tungguTombol("Tekan Apa Saja Untuk Melihat Struk Pembayaran\n");
                 system("cls");
                 tampilkanStruk(total, bayar, kembali);
-                printf("Tekan Enter untuk kembali ke menu utama...");
-                bersihkanInput();
+                tungguTombol("Tekan tombol apa saja untuk kembali ke menu utama...");
                 resetPesanan();
                 system("cls");
                 tampilkanMenu();
@@ -225,7 +223,7 @@ int main() {
         }
         else if (pilih != 99) {
             printf("\ninput invalid!\n\n");
-            tungguEnter();
+            tungguTombol("");   /* tanpa teks tambahan */
             system("cls");
             tampilkanMenu();
         }
