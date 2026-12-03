@@ -1,134 +1,84 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
+#include <windows.h>   
 
-#define X0            32    
-#define Y_JUDUL       2     
-#define Y_DATA        5     
-#define JARAK         4     
+#define JUMLAH_AUTHOR 4    
+#define GESER_KIRI    32  
 
-#define DELAY_GARIS   20    
-#define DELAY_TEKS    30    
-#define JEDA_ANGGOTA  300   
-
-#define WARNA_LATAR   "color 6F"   
-#define KUNING_R      194          
-#define KUNING_G      155
-#define KUNING_B      0
-
-typedef struct {
-    const char *nama;
-    const char *nim;
-} Anggota;
-
-static const Anggota daftar[] = {
-    { "Jesen Marselino Pakpahan",            "672026072" },
-    { "Yoseph Immanuel Nainggolan",          "672026073" },
-    { "Matthew Sequaia Marvino Metekohy",    "672026074" },
-    { "Septuaginta Clea Gavrila Barthimeus", "672026086" }
-};
-#define JUMLAH ((int)(sizeof(daftar) / sizeof(daftar[0])))
-
-
-typedef struct {
-    ULONG      cbSize;
-    COORD      dwSize;
-    COORD      dwCursorPosition;
-    WORD       wAttributes;
-    SMALL_RECT srWindow;
-    COORD      dwMaximumWindowSize;
-    WORD       wPopupAttributes;
-    BOOL       bFullscreenSupported;
-    COLORREF   ColorTable[16];
-} MY_CSBI_EX;
-
-typedef BOOL (WINAPI *FnGetCsbiEx)(HANDLE, MY_CSBI_EX *);
-typedef BOOL (WINAPI *FnSetCsbiEx)(HANDLE, MY_CSBI_EX *);
-
-void set_warna_kuning(void)
-{
-    HMODULE      k32 = GetModuleHandleA("kernel32.dll");
-    HANDLE       h   = GetStdHandle(STD_OUTPUT_HANDLE);
-    FnGetCsbiEx  ambil;
-    FnSetCsbiEx  atur;
-    MY_CSBI_EX   info;
-
-    if (k32 == NULL) return;
-
-    ambil = (FnGetCsbiEx)(void *)GetProcAddress(k32, "GetConsoleScreenBufferInfoEx");
-    atur  = (FnSetCsbiEx)(void *)GetProcAddress(k32, "SetConsoleScreenBufferInfoEx");
-    if (ambil == NULL || atur == NULL) return;
-
-    ZeroMemory(&info, sizeof(info));
-    info.cbSize = sizeof(info);
-    if (!ambil(h, &info)) return;
-
-    info.ColorTable[6] = RGB(KUNING_R, KUNING_G, KUNING_B);
-    info.srWindow.Right++;     
-    info.srWindow.Bottom++;
-    atur(h, &info);
-}
-
-void gotoxy(int x, int y)
-{
-    COORD pos;
-    pos.X = (SHORT)x;
-    pos.Y = (SHORT)y;
-    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
-}
-
-void ketik(const char *teks, int delay)
-{
-    int i;
-    for (i = 0; teks[i] != '\0'; i++)
-    {
-        putchar(teks[i]);
-        fflush(stdout);
-        Sleep(delay);
+void baris_kosong(int n) {
+    for (int i = 0; i < n; i++) {
+        printf("\n");
     }
 }
 
-void judul(int baris)
-{
-    gotoxy(X0, baris);
-    ketik("================= THE AUTHOR ===================", DELAY_GARIS);
+void geser_kiri() {
+    for (int i = 0; i < GESER_KIRI; i++) {
+        printf(" ");
+    }
 }
 
-void tampil_anggota(int baris, const Anggota *a)
-{
-    gotoxy(X0, baris);
-    ketik("NAMA    : ", DELAY_TEKS);
-    ketik(a->nama, DELAY_TEKS);
 
-    gotoxy(X0, baris + 1);
-    ketik("NIM     : ", DELAY_TEKS);
-    ketik(a->nim, DELAY_TEKS);
-
-    Sleep(JEDA_ANGGOTA);
+void ketik(char teks[], int jeda) {
+    for (int i = 0; teks[i] != '\0'; i++) {
+        printf("%c", teks[i]);
+        fflush(stdout);
+        Sleep(jeda);
+    }
 }
 
-int main(void)
-{
-    int i, baris;
+void tampil_garis() {
+    geser_kiri();
+    ketik("================= THE AUTHOR ===================", 20);
+    printf("\n");
+}
 
-    set_warna_kuning();
-    system(WARNA_LATAR);
+void tampil_author(char nama[], char nim[]) {
+    geser_kiri();
+    ketik("NAMA    : ", 30);
+    ketik(nama, 30);
+    printf("\n");
+
+    geser_kiri();
+    ketik("NIM     : ", 30);
+    ketik(nim, 30);
+    printf("\n");
+
+    Sleep(300);
+}
+
+
+int main() {
+    char nama[JUMLAH_AUTHOR][40] = {
+        "Jesen Marselino Pakpahan",
+        "Yoseph Immanuel Nainggolan",
+        "Matthew Sequaia Marvino Metekohy",
+        "Septuaginta Clea Gavrila Barthimeus"
+    };
+    char nim[JUMLAH_AUTHOR][10] = {
+        "672026072",
+        "672026073",
+        "672026074",
+        "672026096"
+    };
+
+    system("color 6F");
     system("cls");
 
-    judul(Y_JUDUL);
+    
+    baris_kosong(2);
+    tampil_garis();
 
-    baris = Y_DATA;
-    for (i = 0; i < JUMLAH; i++)
-    {
-        tampil_anggota(baris, &daftar[i]);
-        baris += JARAK;
+    baris_kosong(2);
+    for (int i = 0; i < JUMLAH_AUTHOR; i++) {
+        tampil_author(nama[i], nim[i]);
+
+        baris_kosong(2);
     }
 
-    judul(baris);
+    tampil_garis();
 
-    gotoxy(0, baris + 3);
+    baris_kosong(2);
     printf("Press Enter to Continue. . .");
-    fflush(stdout);
     getchar();
 
     return 0;
