@@ -46,7 +46,7 @@ void tampil_author(char nama[], char nim[]) {
     Sleep(300);
 }
 
-
+// author
 int main() {
     char nama[JUMLAH_AUTHOR][40] = {
         "Jesen Marselino Pakpahan",
